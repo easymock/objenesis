@@ -9,7 +9,7 @@ You can find the website and user documentation at [objenesis.org](https://objen
 ## Project status
 
 [![Build Status](https://github.com/easymock/objenesis/actions/workflows/ci.yml/badge.svg)](https://github.com/easymock/objenesis/actions/workflows/ci.yml?query=branch%3Amaster)
-[![Maven Central](https://maven-badges.herokuapp.com/maven-central/org.objenesis/objenesis/badge.svg)](https://maven-badges.herokuapp.com/maven-central/org.objenesis/objenesis)
+[![Maven Central](https://img.shields.io/maven-central/v/org.objenesis/objenesis)](https://central.sonatype.com/artifact/org.objenesis/objenesis)
 
 ## Environment setup
 
