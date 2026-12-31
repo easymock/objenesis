@@ -16,6 +16,7 @@
 package org.objenesis;
 
 import org.objenesis.instantiator.ObjectInstantiator;
+import org.objenesis.instantiator.util.ClassValue;
 import org.objenesis.strategy.InstantiatorStrategy;
 
 /**
@@ -52,11 +53,7 @@ public class ObjenesisBase implements Objenesis {
          throw new IllegalArgumentException("A strategy can't be null");
       }
       this.strategy = strategy;
-      this.cache = useCache ? new ClassValue<ObjectInstantiator<?>>() {
-         @Override protected ObjectInstantiator<?> computeValue(Class<?> type) {
-            return strategy.newInstantiatorOf(type);
-         }
-      } : null;
+      this.cache = useCache ? ClassValue.of(strategy) : null;
    }
 
    @Override

@@ -47,7 +47,7 @@ class CachingAcrossClassLoadersTest {
 
       // Create an object for classB
       Object contextB = shared.newInstance(classB);
-      assertSame(classB, contextB.getClass(), "Loaded from " + classB.getClassLoader() + ":" + contextB.getClass().getClassLoader()); // should be a classB instance
+      assertSame(classB, contextB.getClass(), "Loaded from " + classB.getClassLoader() + ":" + contextB.getClass().getClassLoader() + ". A class loader is " + contextA.getClass().getClassLoader()); // should be a classB instance
    }
 }
 
