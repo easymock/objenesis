@@ -41,22 +41,39 @@ This build will create the source and javadoc jars and run spotbugs.
 
 ### Run the Android TCK
 
+Maven launches Gradle, which starts the Android emulators, runs the TCK on them and stops them.
+
 #### Install required tools:
 
-##### MacOs / *nix
-- Install the Android SDK (`brew cask install android-sdk`)
-- Install `platform-tools` and `build-tools` using the sdkmanager (`sdkmanager "platform-tools" "build-tools"`)
-- Add an `ANDROID_HOME` to target the Android SDK (`export ANDROID_HOME=$(realpath $(echo "$(dirname $(readlink $(which sdkmanager)))/../.."))`)
+A JDK 17 must be installed. It doesn't have to be the default one, Gradle will find it.
 
-##### Windows
-- [Install Android Studio](https://developer.android.com/studio)
-- Launch studio and install SDK and emulator
-- Add an `ANDROID_HOME` to environmental variables (path used to install SDK on previous step)
+- Install the Android SDK
+  - MacOs: `brew install --cask android-commandlinetools`
+  - Windows / Linux: [Install Android Studio](https://developer.android.com/studio), launch it and install the SDK and its command-line tools
+- Add an `ANDROID_HOME` environment variable targeting the Android SDK (`$(brew --prefix)/share/android-commandlinetools` with Homebrew)
+- If the `android` command isn't found, add `cmdline-tools/latest/bin` from the Android SDK to your `PATH`
+- Install the required packages (replace `arm64-v8a` by `x86_64` if you do not have an ARM processor)
+
+```
+android sdk install platform-tools
+android sdk install emulator
+android sdk install platforms/android-36
+android sdk install build-tools/36.0.0
+android sdk install system-images/android-30/aosp_atd/arm64-v8a
+android sdk install system-images/android-36/aosp_atd/arm64-v8a
+```
 
 #### Run
-- Configure a device (real or simulated) and launch it (use **API 26**, after that it asks for a signature, that isn't supported yet)
-- Activate the debug mode if it's a real device
-- `mvn package -Pandroid`
+
+`./mvnw verify -Pandroid`
+
+The TCK runs on API 30, which doesn't have `java.lang.ClassValue`, and on API 36, which does.
+
+To use the devices already running instead (emulator or real device with USB debugging activated, API 26 or higher):
+
+`./mvnw verify -Pandroid -Dandroid.device=connected`
+
+Add `-DskipTests` to build without launching Gradle.
 
 ### Run the benchmarks
 

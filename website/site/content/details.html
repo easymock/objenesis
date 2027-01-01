@@ -69,13 +69,12 @@ Unable to make zzz.xxx accessible: module yyy does not "opens zzz" to module org
 
 <h2>Android</h2>
 
-<p>Objenesis also works on Dalvik, the Android VM. So a TCK is also provided for it in the form of an apk. You
-can also find it on <a href="download.html">download page</a>. Just use the following command to install and run
-it.</p>
+<p>Objenesis also works on Android. To run the TCK on it, get the
+<a href="https://github.com/easymock/objenesis">source code</a>, follow the instructions in the README to install the
+required tools and launch</p>
 
 <pre>
-adb install -r objenesis-tck-android-${project.version}.apk
-adb shell am instrument -w org.objenesis.tck.android/.TckInstrumentation
+./mvnw verify -Pandroid
 </pre>
 
 <h1>Exception Handling</h1>

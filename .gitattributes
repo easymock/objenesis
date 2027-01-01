@@ -2,3 +2,5 @@
 /.mvn export-ignore
 /.gitattributes export-ignore  
 
+/tck-android/gradlew.bat text eol=crlf
+/tck-android/gradlew text eol=lf
