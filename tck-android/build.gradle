@@ -1,5 +1,5 @@
 /*
- * Copyright 2006-2022 the original author or authors.
+ * Copyright 2006-2027 the original author or authors.
  *
  * Licensed under the Apache License, Version 2.0 (the "License");
  * you may not use this file except in compliance with the License.
@@ -13,7 +13,6 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-
 // Runs the TCK on Android. Launched by Maven with "mvn verify -Pandroid". The properties are
 //   tckJar    path to the objenesis-tck jar to test
 //   tckDevice "managed" (default) to let Gradle start emulators, "connected" to use the devices already running
