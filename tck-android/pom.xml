@@ -29,8 +29,10 @@
 <!--  <packaging>apk</packaging>-->
 
   <properties>
-    <android.home>${env.ANDROID_HOME}</android.home>
-    <exec.skip>${skipTests}</exec.skip>
+    <!-- "managed" to let Gradle start emulators, "connected" to use the devices already running -->
+    <android.device>managed</android.device>
+    <gradle.executable>${project.basedir}/gradlew</gradle.executable>
+    <skipTests>false</skipTests>
     <maven.deploy.skip>true</maven.deploy.skip>
   </properties>
 
@@ -48,64 +50,12 @@
     </dependency>
     <dependency>
       <groupId>com.google.android</groupId>
-      <artifactId>android</artifactId>
-      <version>4.1.1.4</version>
-      <scope>provided</scope>
-    </dependency>
-    <dependency>
-      <groupId>com.google.android</groupId>
       <artifactId>android-test</artifactId>
       <version>4.1.1.4</version>
       <scope>provided</scope>
     </dependency>
   </dependencies>
   <build>
-    <pluginManagement>
-      <plugins>
-        <plugin>
-          <groupId>com.simpligility.maven.plugins</groupId>
-          <artifactId>android-maven-plugin</artifactId>
-          <version>4.6.0</version>
-          <extensions>true</extensions>
-          <configuration>
-            <testFailSafe>false</testFailSafe>
-            <test>
-              <instrumentationPackage>org.objenesis.tck.android</instrumentationPackage>
-              <instrumentationRunner>android.test.InstrumentationTestRunner</instrumentationRunner>
-            </test>
-          </configuration>
-        </plugin>
-        <!--This plugin configuration is used to store Eclipse m2e settings only. It has no influence on the Maven build itself. -->
-        <plugin>
-          <groupId>org.eclipse.m2e</groupId>
-          <artifactId>lifecycle-mapping</artifactId>
-          <version>1.0.0</version>
-          <configuration>
-            <lifecycleMappingMetadata>
-              <pluginExecutions>
-                <pluginExecution>
-                  <pluginExecutionFilter>
-                  	<groupId>com.simpligility.maven.plugins</groupId>
-          			<artifactId>android-maven-plugin</artifactId>
-          			<versionRange>[1.0,)</versionRange>
-                    <goals>
-                      <goal>emma</goal>
-                      <goal>generate-sources</goal>
-                      <goal>proguard</goal>
-                    </goals>
-                  </pluginExecutionFilter>
-                  <action>
-                    <execute/>
-                  </action>
-                </pluginExecution>
-              </pluginExecutions>
-            </lifecycleMappingMetadata>
-          </configuration>
-        </plugin>
-
-      </plugins>
-    </pluginManagement>
-
     <plugins>
       <plugin>
         <groupId>com.keyboardsamurais.maven</groupId>
@@ -118,50 +68,79 @@
       <plugin>
         <artifactId>maven-remote-resources-plugin</artifactId>
       </plugin>
-
-      <!-- testing the android module will be removed for now since the android plugin doesn't work with Java 9+ -->
-      <!-- the only way to repair would be to migrate the build or a part of the build to Gradle and I do not want to do that now -->
-<!--      <plugin>-->
-<!--        <groupId>com.simpligility.maven.plugins</groupId>-->
-<!--        <artifactId>android-maven-plugin</artifactId>-->
-<!--        <configuration>-->
-<!--          <sdk>-->
-<!--            <platform>30</platform>-->
-<!--          </sdk>-->
-<!--          <dexArguments>&#45;&#45;min-sdk-version=26</dexArguments>-->
-<!--        </configuration>-->
-<!--        <extensions>true</extensions>-->
-<!--      </plugin>-->
-
-<!--      <plugin>-->
-<!--        <groupId>org.codehaus.mojo</groupId>-->
-<!--        <artifactId>exec-maven-plugin</artifactId>-->
-<!--        <inherited>false</inherited>-->
-<!--        <executions>-->
-<!--          <execution>-->
-<!--            <id>execute</id>-->
-<!--            <phase>integration-test</phase>-->
-<!--            <goals>-->
-<!--              <goal>exec</goal>-->
-<!--            </goals>-->
-<!--            <configuration>-->
-<!--              <executable>${android.home}/platform-tools/adb</executable>-->
-<!--              <arguments>-->
-<!--                <argument>shell</argument>-->
-<!--                <argument>am</argument>-->
-<!--                <argument>instrument</argument>-->
-<!--                <argument>-w</argument>-->
-<!--                <argument>org.objenesis.tck.android/.TckInstrumentation</argument>-->
-<!--              </arguments>-->
-<!--            </configuration>-->
-<!--          </execution>-->
-<!--        </executions>-->
-<!--      </plugin>-->
     </plugins>
 
   </build>
 
   <profiles>
+    <profile>
+      <!-- Activate to execute the TCK on Android. Maven only compiles the module otherwise -->
+      <id>android</id>
+      <build>
+        <plugins>
+          <plugin>
+            <artifactId>maven-enforcer-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>enforce-android-sdk</id>
+                <phase>validate</phase>
+                <goals>
+                  <goal>enforce</goal>
+                </goals>
+                <configuration>
+                  <skip>${skipTests}</skip>
+                  <rules>
+                    <requireFilesExist>
+                      <message>ANDROID_HOME must point to an Android SDK. See "Run the Android TCK" in README.md</message>
+                      <files>
+                        <file>${env.ANDROID_HOME}</file>
+                      </files>
+                    </requireFilesExist>
+                  </rules>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+          <plugin>
+            <groupId>org.codehaus.mojo</groupId>
+            <artifactId>exec-maven-plugin</artifactId>
+            <executions>
+              <execution>
+                <id>gradle-tck</id>
+                <phase>integration-test</phase>
+                <goals>
+                  <goal>exec</goal>
+                </goals>
+                <configuration>
+                  <skip>${skipTests}</skip>
+                  <executable>${gradle.executable}</executable>
+                  <workingDirectory>${project.basedir}</workingDirectory>
+                  <arguments>
+                    <argument>--console=plain</argument>
+                    <!-- a failure on a device shouldn't prevent the others from running -->
+                    <argument>--continue</argument>
+                    <argument>tckAndroidTest</argument>
+                    <argument>-PtckJar=${project.basedir}/../tck/target/objenesis-tck-${project.version}.jar</argument>
+                    <argument>-PtckDevice=${android.device}</argument>
+                  </arguments>
+                </configuration>
+              </execution>
+            </executions>
+          </plugin>
+        </plugins>
+      </build>
+    </profile>
+    <profile>
+      <id>windows</id>
+      <activation>
+        <os>
+          <family>windows</family>
+        </os>
+      </activation>
+      <properties>
+        <gradle.executable>${project.basedir}/gradlew.bat</gradle.executable>
+      </properties>
+    </profile>
     <profile>
       <!-- To activate in IntelliJ. This will allow compilation because it seems IntelliJ can't retrieve
            the objenesis classes shaded in the objenesis-tck jar -->

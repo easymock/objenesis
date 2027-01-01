@@ -286,11 +286,12 @@
               <exclude>website/**</exclude>
               <!-- no header on batch files -->
               <exclude>**/*.bat</exclude>
-              <!-- generated Android files -->
-              <exclude>project.properties</exclude>
-              <exclude>lint.xml</exclude>
-              <exclude>gen/**</exclude>
-              <exclude>bin/**</exclude>
+              <!-- generated Gradle and Android files -->
+              <exclude>gradlew</exclude>
+              <exclude>gradle/**</exclude>
+              <exclude>.gradle/**</exclude>
+              <exclude>build/**</exclude>
+              <exclude>local.properties</exclude>
               <!-- no header on text files -->
               <exclude>**/*.txt</exclude>
               <!-- no header on Eclipse launch files -->

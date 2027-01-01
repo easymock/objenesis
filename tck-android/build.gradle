@@ -1,0 +1,107 @@
+/*
+ * Copyright 2006-2022 the original author or authors.
+ *
+ * Licensed under the Apache License, Version 2.0 (the "License");
+ * you may not use this file except in compliance with the License.
+ * You may obtain a copy of the License at
+ *
+ *     http://www.apache.org/licenses/LICENSE-2.0
+ *
+ * Unless required by applicable law or agreed to in writing, software
+ * distributed under the License is distributed on an "AS IS" BASIS,
+ * WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+ * See the License for the specific language governing permissions and
+ * limitations under the License.
+ */
+
+// Runs the TCK on Android. Launched by Maven with "mvn verify -Pandroid". The properties are
+//   tckJar    path to the objenesis-tck jar to test
+//   tckDevice "managed" (default) to let Gradle start emulators, "connected" to use the devices already running
+
+plugins {
+   id 'com.android.library' version '9.5.3'
+}
+
+// Under target to be removed by "mvn clean"
+layout.buildDirectory = layout.projectDirectory.dir('target/gradle')
+
+def tckJar = providers.gradleProperty('tckJar').orNull
+def tckDevice = providers.gradleProperty('tckDevice').getOrElse('managed')
+def deviceTasks = [managed: 'tckGroupDebugAndroidTest', connected: 'connectedDebugAndroidTest']
+
+android {
+   namespace = 'org.objenesis.tck.android'
+   compileSdk = 36
+
+   defaultConfig {
+      minSdk = 26
+      testInstrumentationRunner = 'androidx.test.runner.AndroidJUnitRunner'
+   }
+
+   compileOptions {
+      sourceCompatibility = JavaVersion.VERSION_1_8
+      targetCompatibility = JavaVersion.VERSION_1_8
+   }
+
+   useLibrary 'android.test.runner'
+   useLibrary 'android.test.base'
+
+   // Maven compiles src/main/java. Everything in it is a test for Gradle
+   sourceSets {
+      main.java.srcDirs = []
+      androidTest.java.srcDirs = ['src/main/java']
+   }
+
+   testOptions {
+      managedDevices {
+         localDevices {
+            // java.lang.ClassValue doesn't exist before API 34
+            api30 {
+               device = 'Pixel 2'
+               apiLevel = 30
+               systemImageSource = 'aosp-atd'
+            }
+            api36 {
+               device = 'Pixel 2'
+               apiLevel = 36
+               systemImageSource = 'aosp-atd'
+            }
+         }
+         groups {
+            tck {
+               targetDevices.add(localDevices.api30)
+               targetDevices.add(localDevices.api36)
+            }
+         }
+      }
+   }
+}
+
+if(!deviceTasks.containsKey(tckDevice)) {
+   throw new GradleException("Unknown Android device '$tckDevice'. Should be one of: ${deviceTasks.keySet().join(', ')}")
+}
+
+dependencies {
+   if(tckJar != null) {
+      androidTestImplementation files(tckJar)
+   }
+   androidTestImplementation 'androidx.test:runner:1.7.0'
+}
+
+tasks.register('tckAndroidTest') {
+   group = 'verification'
+   description = 'Runs the Objenesis TCK on Android'
+   dependsOn deviceTasks[tckDevice]
+}
+
+// Asking for the TCK should always run it, even when nothing changed since the last time
+tasks.matching { it.name in ['api30DebugAndroidTest', 'api36DebugAndroidTest'] }.configureEach {
+   outputs.upToDateWhen { false }
+}
+
+gradle.taskGraph.whenReady { graph ->
+   if(graph.hasTask(':tckAndroidTest') && (tckJar == null || !file(tckJar).isFile())) {
+      throw new GradleException("TCK jar not found: ${tckJar ?: 'tckJar property not set'}. Launch from the root directory with: ./mvnw verify -Pandroid")
+   }
+}
+
