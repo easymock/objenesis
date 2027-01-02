@@ -16,6 +16,7 @@ fi
 
 # clone the website branch
 echo "************** CLONE ************************"
+if [ -e site ]; then rm -rf site; fi
 git clone --depth=1 --branch gh-pages --single-branch git@github.com:easymock/objenesis.git site
 
 pushd site
