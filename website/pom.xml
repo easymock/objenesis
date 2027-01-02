@@ -31,7 +31,7 @@
   <version>3.7</version>
 
   <properties>
-    <javadoc>apidocs</javadoc>
+    <javadoc>apidocs/org.objenesis</javadoc>
     <maven.deploy.skip>true</maven.deploy.skip>
     <maven.javadoc.skip>true</maven.javadoc.skip>
   </properties>
