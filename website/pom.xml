@@ -83,7 +83,7 @@
               <encoding>UTF-8</encoding>
               <resources>
                 <resource>
-                  <directory>${basedir}/../main/target/apidocs</directory>
+                  <directory>${basedir}/../main/target/reports/apidocs</directory>
                   <filtering>false</filtering>
                 </resource>
               </resources>
