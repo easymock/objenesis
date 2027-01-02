@@ -18,20 +18,15 @@
  */
 
 #banner {
-    top: 0;
-    left: 0;
-    right: 0;
+    grid-area: banner;
     height: 90px;
 }
 
 #left {
-    position: absolute;
+    grid-area: left;
     z-index: 2;
-    left: 8px;
     width: 184px;
-    top: 100px;
-    bottom: 80px;
-    margin: 0;
+    margin: 9px 0 0 8px;
     padding: 0;
 }
 
@@ -55,16 +50,12 @@
 }
 
 .Content2Column {
-    position: absolute;
-    top: 100px;
-    bottom: 80px;
-    left: 208px;
-    right: 16px;
+    grid-area: center;
 }
 
 #center {
     z-index: 3;
-    margin: 0;
+    margin: 9px 16px 0 0;
     border: none;
     padding-bottom: 8px;
 }
@@ -77,6 +68,13 @@
 body {
     position: relative;
     min-height: 100vh;
+    display: grid;
+    grid-template-columns: 208px minmax(0, 1fr);
+    grid-template-rows: auto 1fr auto;
+    grid-template-areas:
+        "banner banner"
+        "left   center"
+        "footer footer";
     padding: 0;
     margin: 0;
     border: 0;
@@ -190,7 +188,6 @@ ul, ol {
     margin: 0;
     background-color: white;
     color: black;
-    height: 100%;
 }
 
 #content h1 {
@@ -257,10 +254,7 @@ pre {
  */
 
 #footer {
-    position: absolute;
-    bottom: 0;
-    left: 0;
-    right: 0;
+    grid-area: footer;
     padding: 8px 16px;
     border-top: 1px solid #c8f;
     background-color: #e0d0f0;
