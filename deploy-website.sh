@@ -38,7 +38,7 @@ git status
 
 # push the site
 echo "************** COMMIT ***********************"
-git add --ignore-removal .
+git add .
 git commit -m "from master $(git log | head -n 1)"
 
 pause
