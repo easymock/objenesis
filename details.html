@@ -1,6 +1,6 @@
 <!--
 
-    Copyright 2006-2026 the original author or authors.
+    Copyright 2006-2027 the original author or authors.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -63,14 +63,14 @@ interested in <a href="support.html">knowing this limitation</a>.</p>
 <p>Then, to prevent this, we provide a TCK to run in your environment. You can
 find it on our <a href="download.html">download page</a>. It will print a report
 to the standard output. Exceptions, if they occur, will be printed out to
-the standard error. Tests are run against <a href="apidocs/org/objenesis/ObjenesisStd.html">ObjenesisStd</a>
-and <a href="apidocs/org/objenesis/ObjenesisSerializer.html">ObjenesisSerializer</a>
+the standard error. Tests are run against <a href="apidocs/org.objenesis/org/objenesis/ObjenesisStd.html">ObjenesisStd</a>
+and <a href="apidocs/org.objenesis/org/objenesis/ObjenesisSerializer.html">ObjenesisSerializer</a>
 and are made of every kind of class types you might want to instantiate. So you can check if all
 of them or at least the kind you want are correctly instantiated.</p>
 
 <p>To launch from the command line, just type</p>
 
-<pre>java -jar objenesis-3.6-tck.jar</pre>
+<pre>java -jar objenesis-3.7-tck.jar</pre>
 
 <p>Note that the Objenesis jar is bundled in the TCK so no special classpath is needed.</p>
 
@@ -98,19 +98,18 @@ Unable to make zzz.xxx accessible: module yyy does not "opens zzz" to module org
 
 <h2>Android</h2>
 
-<p>Objenesis also works on Dalvik, the Android VM. So a TCK is also provided for it in the form of an apk. You
-can also find it on <a href="download.html">download page</a>. Just use the following command to install and run
-it.</p>
+<p>Objenesis also works on Android. To run the TCK on it, get the
+<a href="https://github.com/easymock/objenesis">source code</a>, follow the instructions in the README to install the
+required tools and launch</p>
 
 <pre>
-adb install -r objenesis-tck-android-3.6.apk
-adb shell am instrument -w org.objenesis.tck.android/.TckInstrumentation
+./mvnw verify -Pandroid
 </pre>
 
 <h1>Exception Handling</h1>
 
 <p>If something wrong occurs using Objenesis, you will normally get an
-<a href="apidocs/org/objenesis/ObjenesisException.html">ObjenesisException</a>
+<a href="apidocs/org.objenesis/org/objenesis/ObjenesisException.html">ObjenesisException</a>
 wrapping the real exception. It is a RuntimeException so you don't have to
 catch it. Some reasons why it fails:</p>
 
@@ -124,8 +123,8 @@ catch it. Some reasons why it fails:</p>
 
 <h1>ObjectInstantiator caching</h1>
 
-<p><a href="apidocs/org/objenesis/ObjenesisBase.html">ObjenesisBase</a> provides a built-in cache
-that is activated by default. This cache keeps <a href="apidocs/org/objenesis/instantiator/ObjectInstantiator.html">
+<p><a href="apidocs/org.objenesis/org/objenesis/ObjenesisBase.html">ObjenesisBase</a> provides a built-in cache
+that is activated by default. This cache keeps <a href="apidocs/org.objenesis/org/objenesis/instantiator/ObjectInstantiator.html">
 ObjectInstantiator</a> instances per Class. This improves performance quite a lot when the same Class
 is frequently instantiated. For this reason, it is recommended to reuse Objenesis instances whenever
 possibly or to keep is as a singleton in your favorite dependency injection framework.</p>
@@ -151,7 +150,7 @@ to implement your own strategy. Two possible reasons I can think of are that</p>
 public class Sun14Strategy implements InstantiatorStrategy {
     public ObjectInstantiator newInstantiatorOf(Class type) {
         // return sun dedicated instantiator
-        return new SunReflectionFactoryInstantiator(type);
+        return new UnsafeFactoryInstantiator(type);
     }
 }
 </pre></li>
@@ -177,7 +176,7 @@ public class ObjenesisSun14 extends ObjenesisBase {
 an instantiator that works on your platform. To try to find one, we provide a nice tool that will run through
 all the instantiators and tell you which ones work</p>
 
-<pre>java -cp objenesis-3.6-tck.jar org.objenesis.tck.search.SearchWorkingInstantiator</pre>
+<pre>java -cp objenesis-3.7-tck.jar org.objenesis.tck.search.SearchWorkingInstantiator</pre>
 
 <p>Some culprits:</p>
 <ul>
@@ -195,11 +194,11 @@ class loading issues, memory leaks, module dependencies and so on. <strong>We
 strongly recommend you not to use them.</strong></p>
 
 <p>However, if for some reason that we prefer ignore, you still want to use Objenesis
-in a static way, you can do so. It's called <a href="apidocs/org/objenesis/ObjenesisHelper.html">ObjenesisHelper</a>.</p>
+in a static way, you can do so. It's called <a href="apidocs/org.objenesis/org/objenesis/ObjenesisHelper.html">ObjenesisHelper</a>.</p>
 
 <p>We prefer to provide it knowing that some of you will code it anyway. It a wrapper
-over an <a href="apidocs/org/objenesis/ObjenesisStd.html">ObjenesisStd</a>
-and <a href="apidocs/org/objenesis/ObjenesisSerializer.html">ObjenesisSerializer</a>
+over an <a href="apidocs/org.objenesis/org/objenesis/ObjenesisStd.html">ObjenesisStd</a>
+and <a href="apidocs/org.objenesis/org/objenesis/ObjenesisSerializer.html">ObjenesisSerializer</a>
 instance which are kept statically.</p>
 
 <p>It can't be more straightforward to use:</p>

@@ -1,6 +1,6 @@
 <!--
 
-    Copyright 2006-2026 the original author or authors.
+    Copyright 2006-2027 the original author or authors.
 
     Licensed under the Apache License, Version 2.0 (the "License");
     you may not use this file except in compliance with the License.
@@ -53,13 +53,13 @@
 <p>There are two main interfaces in Objenesis:</p>
 
 <ul>
-    <li><strong><a href="apidocs/org/objenesis/instantiator/ObjectInstantiator.html">ObjectInstantiator</a></strong>
+    <li><strong><a href="apidocs/org.objenesis/org/objenesis/instantiator/ObjectInstantiator.html">ObjectInstantiator</a></strong>
         - Instantiates multiple instances of a single class.
         <pre>interface ObjectInstantiator {
   Object newInstance();
 }</pre>
     </li>
-    <li><strong><a href="apidocs/org/objenesis/strategy/InstantiatorStrategy.html">InstantiatorStrategy</a></strong>
+    <li><strong><a href="apidocs/org.objenesis/org/objenesis/strategy/InstantiatorStrategy.html">InstantiatorStrategy</a></strong>
         - A particular strategy for how to instantiate a class (as this differs for different types of classes).
         <pre>interface InstantiatorStrategy {
   ObjectInstantiator newInstantiatorOf(Class type);
@@ -84,8 +84,8 @@ JVM version, SecurityManager and type of class being instantiated.</p>
        be called. However, specific implementation methods (e.g. <code>readResolve()</code>) are not called and we never check if the object is serializable.</li>
 </ul>
 
-<p>The simplest way to use Objenesis is by using <a href="apidocs/org/objenesis/ObjenesisStd.html">ObjenesisStd</a> (Standard) and
-<a href="apidocs/org/objenesis/ObjenesisSerializer.html">ObjenesisSerializer</a> (Serializable compliant). By default,
+<p>The simplest way to use Objenesis is by using <a href="apidocs/org.objenesis/org/objenesis/ObjenesisStd.html">ObjenesisStd</a> (Standard) and
+<a href="apidocs/org.objenesis/org/objenesis/ObjenesisSerializer.html">ObjenesisSerializer</a> (Serializable compliant). By default,
 automatically determines the best strategy - so you don't have to.</p>
 
 <pre>Objenesis objenesis = new ObjenesisStd(); // or ObjenesisSerializer</pre>
